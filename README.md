@@ -4,11 +4,11 @@
 
 ## 实验结果
 
-| 实验 | 方法 | 最佳验证 Dice | 相对基线 |
-|------|------|:-------------:|:--------:|
-| Exp1 | 基线 2D U-Net | 0.7193 | — |
-| Exp2 | 注意力门 U-Net | **0.7854** | +6.6 pp |
-| Exp3 | U-Net + 数据增强 + 早停 | 0.7593 | +4.0 pp |
+| 实验   | 方法                |  最佳验证 Dice |   相对基线  |
+| ---- | ----------------- | :--------: | :-----: |
+| Exp1 | 基线 2D U-Net       |   0.7193   |    —    |
+| Exp2 | 注意力门 U-Net        | **0.7854** | +6.6 pp |
+| Exp3 | U-Net + 数据增强 + 早停 |   0.7593   | +4.0 pp |
 
 数据规模：26 例病例（21 训练 / 5 验证，按病例 8:2 划分）。注意力门方案最优；数据增强有效缓解基线暴露的过拟合（Exp3 在第 21 轮早停）。
 
@@ -47,8 +47,8 @@ numpy        <2.0
 推荐安装步骤（在云平台 / 本地 GPU 环境中）：
 
 ```bash
-# 1) PyTorch（按你的 CUDA 版本选择官方 whl，下面以 cu121 为例；CPU 版去掉 --index-url 参数）
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+# 1) PyTorch（与实验环境一致：torch 2.13.0 + CUDA 13.2，使用官方 cu132 whl 源；CPU 版去掉 --index-url 参数）
+pip install torch==2.13.0 torchvision --index-url https://download.pytorch.org/whl/cu132
 
 # 2) 其余依赖
 pip install monai nibabel "numpy<2.0"
@@ -88,7 +88,7 @@ bash download_data.sh
 
 ---
 
-## 4. 快速自检（强烈建议先跑）
+## 4. 快速自检
 
 无需真实数据，几秒到几十秒验证环境是否就绪：
 
@@ -121,13 +121,13 @@ python brats_train_aug.py --data_root /workspace/data/train --epochs 30 \
 
 ### 训练参数说明
 
-| 参数 | 适用脚本 | 默认值 | 含义 |
-|------|---------|:------:|------|
-| `--data_root` | 全部训练脚本 | （必填） | 病例目录的父目录 |
-| `--epochs` | 全部训练脚本 | 30 | 最大训练轮数 |
-| `--batch_size` | 全部训练脚本 | 8 / 4 | 批大小（注意力门与增强实验用 4） |
-| `--out` | 全部训练脚本 | 见上 | 输出目录 |
-| `--patience` | 仅 `brats_train_aug.py` | 8 | 验证 Dice 连续 N 轮不提升则早停 |
+| 参数             | 适用脚本                   |  默认值  | 含义                   |
+| -------------- | ---------------------- | :---: | -------------------- |
+| `--data_root`  | 全部训练脚本                 |  （必填） | 病例目录的父目录             |
+| `--epochs`     | 全部训练脚本                 |   30  | 最大训练轮数               |
+| `--batch_size` | 全部训练脚本                 | 8 / 4 | 批大小（注意力门与增强实验用 4）    |
+| `--out`        | 全部训练脚本                 |   见上  | 输出目录                 |
+| `--patience`   | 仅 `brats_train_aug.py` |   8   | 验证 Dice 连续 N 轮不提升则早停 |
 
 ### 训练输出
 
@@ -160,15 +160,15 @@ python brats_infer.py --ckpt ./runs/attention/best.pt \
 
 ### 推理参数说明
 
-| 参数 | 默认值 | 含义 |
-|------|:------:|------|
-| `--ckpt` | （必填） | 训练得到的 `best.pt` 路径 |
-| `--data_root` | （必填） | 病例目录的父目录 |
-| `--out` | `./preds` | 预测 NIfTI 输出目录 |
-| `--model_type` | `auto` | `auto`/`baseline`/`attention`；auto 按权重键名自动判别 |
-| `--case_id` | 无 | 只推理指定病例目录名，默认推理全部 |
-| `--batch_size` | 8 | 推理批大小 |
-| `--device` | `cuda` | `cuda` 或 `cpu`（无 GPU 时自动回退 CPU） |
+| 参数             |    默认值    | 含义                                           |
+| -------------- | :-------: | -------------------------------------------- |
+| `--ckpt`       |    （必填）   | 训练得到的 `best.pt` 路径                           |
+| `--data_root`  |    （必填）   | 病例目录的父目录                                     |
+| `--out`        | `./preds` | 预测 NIfTI 输出目录                                |
+| `--model_type` |   `auto`  | `auto`/`baseline`/`attention`；auto 按权重键名自动判别 |
+| `--case_id`    |     无     | 只推理指定病例目录名，默认推理全部                            |
+| `--batch_size` |     8     | 推理批大小                                        |
+| `--device`     |   `cuda`  | `cuda` 或 `cpu`（无 GPU 时自动回退 CPU）              |
 
 输出文件命名为 `<病例ID>_pred.nii.gz`，保存在 `--out` 目录，与原始影像使用相同 affine/header，可直接用 ITK-SNAP 等工具叠加查看。所有病例推理完会打印平均 Dice。
 
